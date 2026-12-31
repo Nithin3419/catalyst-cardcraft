@@ -1,4 +1,5 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { USE_MOCKS } from './api/config.js'
 import ApplicationPage from './pages/ApplicationPage.jsx'
 import StatusPage from './pages/StatusPage.jsx'
 import FirstLoginPage from './pages/FirstLoginPage.jsx'
@@ -15,6 +16,7 @@ export default function App() {
           <NavLink to="/first-login">First login</NavLink>
         </nav>
       </header>
+      {USE_MOCKS && <p className="mock-banner">Using mock data. No backend is being called.</p>}
       <main>
         <Routes>
           <Route path="/" element={<ApplicationPage />} />
