@@ -35,3 +35,10 @@ card-decided {applicationId,score,status,cardType,creditLimit}
 
 ERRORS (every API):
 {timestamp,status,code,message,fieldErrors:[{field,message}]}
+
+## Shared decisions
+
+- SPRING BOOT: every backend service uses version 3.5.16. Do not use Spring Boot 4.
+- CORS: only the gateway handles CORS, and it allows http://localhost:5173. Services must not add @CrossOrigin or their own CORS configuration.
+- JWT: pin-service creates the token on POST /auth/first-login and must verify it on PUT /cards/pin. The gateway passes the Authorization header through without checking it.
+- ERROR CODES: "code" is the HTTP status name in capitals with underscores, and "status" is its number. Examples: 400 BAD_REQUEST, 401 UNAUTHORIZED, 404 NOT_FOUND, 503 SERVICE_UNAVAILABLE. "fieldErrors" is an empty list when no field is at fault.
