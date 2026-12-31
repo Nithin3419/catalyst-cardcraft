@@ -42,3 +42,7 @@ ERRORS (every API):
 - CORS: only the gateway handles CORS, and it allows http://localhost:5173. Services must not add @CrossOrigin or their own CORS configuration.
 - JWT: pin-service creates the token on POST /auth/first-login and must verify it on PUT /cards/pin. The gateway passes the Authorization header through without checking it.
 - ERROR CODES: "code" is the HTTP status name in capitals with underscores, and "status" is its number. Examples: 400 BAD_REQUEST, 401 UNAUTHORIZED, 404 NOT_FOUND, 503 SERVICE_UNAVAILABLE. "fieldErrors" is an empty list when no field is at fault.
+- FIRST LOGIN LIMIT: after 3 failed attempts on a card within 15 minutes, POST /auth/first-login returns 429 with code TOO_MANY_REQUESTS. pin-service records each failure in audit_log with action FIRST_LOGIN_FAILED, and that record must be saved even though the request fails. No schema change is needed.
+  - The first 3 failures return the normal error. The next attempt within the 15 minutes returns 429, even if its details are correct.
+  - Blocked attempts (429) are not recorded as FIRST_LOGIN_FAILED, so retrying does not extend the block.
+  - An unknown card number has no card_id to count against, so it returns the normal error and has no limit.
