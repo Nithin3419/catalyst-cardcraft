@@ -43,7 +43,7 @@ Kafka is at `localhost:9092` from your laptop and `kafka:29092` between containe
 
 ## Run steps
 
-**Status:** the repo currently holds only the project structure. Steps 3 to 5 will work once the code for them is merged.
+**Status:** PostgreSQL and Kafka are ready (steps 1 to 3). Steps 4 and 5 will work once the code for them is merged.
 
 You need JDK 17 or later (Maven must keep the Java release at 17), Maven, Node.js and Docker with Docker Compose.
 
@@ -65,8 +65,22 @@ You need JDK 17 or later (Maven must keep the Java release at 17), Maven, Node.j
 3. Start PostgreSQL and Kafka from the repo root:
 
    ```bash
-   docker compose up -d
+   docker compose up -d --wait
    ```
+
+   Check the database, using the `DB_USER` value from your `.env`. This should list five tables:
+
+   ```bash
+   docker compose exec postgres psql -U YOUR_DB_USER -d catalyst -c "\dt"
+   ```
+
+   Check Kafka. Both containers should show `healthy`:
+
+   ```bash
+   docker compose ps
+   ```
+
+   `docker compose down` stops both and keeps your data. PostgreSQL runs `db/init.sql` and reads `DB_USER` and `DB_PASSWORD` only when its data volume is empty. After changing any of them, run `docker compose down -v` and start again. **This deletes all local database and Kafka data.**
 
 4. Start each backend service in its own terminal, from its own folder:
 
