@@ -43,7 +43,7 @@ Kafka is at `localhost:9092` from your laptop and `kafka:29092` between containe
 
 ## Run steps
 
-**Status:** PostgreSQL and Kafka are ready (steps 1 to 3). Steps 4 and 5 will work once the code for them is merged.
+**Status:** PostgreSQL, Kafka and the gateway are ready. The other services and the frontend will work once their code is merged.
 
 You need JDK 17 or later (Maven must keep the Java release at 17), Maven, Node.js and Docker with Docker Compose.
 
@@ -82,11 +82,21 @@ You need JDK 17 or later (Maven must keep the Java release at 17), Maven, Node.j
 
    `docker compose down` stops both and keeps your data. PostgreSQL runs `db/init.sql` and reads `DB_USER` and `DB_PASSWORD` only when its data volume is empty. After changing any of them, run `docker compose down -v` and start again. **This deletes all local database and Kafka data.**
 
-4. Start each backend service in its own terminal, from its own folder:
+4. Start the gateway and each backend service in its own terminal, from its own folder:
 
    ```bash
    mvn spring-boot:run
    ```
+
+   The gateway needs no settings on a laptop. It sends requests to:
+
+   | Path | Service | Variable to change its address |
+   | --- | --- | --- |
+   | `/applications/**` | application-service | `APPLICATION_SERVICE_URL` |
+   | `/cards/by-application/**` | card-service | `CARD_SERVICE_URL` |
+   | `/auth/**` and `/cards/pin` | pin-service | `PIN_SERVICE_URL` |
+
+   If a service is not running, the gateway answers with status 503 and names the service. The gateway handles CORS for http://localhost:5173, so the services should not add their own.
 
 5. Start the frontend from the `frontend` folder, then open http://localhost:5173:
 
