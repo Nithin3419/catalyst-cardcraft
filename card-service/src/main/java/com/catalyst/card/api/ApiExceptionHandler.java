@@ -23,7 +23,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(CardNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(CardNotFoundException exception) {
-        return response(HttpStatus.NOT_FOUND, "CARD_NOT_FOUND", exception.getMessage(), List.of());
+        return response(HttpStatus.NOT_FOUND, "NOT_FOUND", exception.getMessage(), List.of());
     }
 
     @ExceptionHandler({
@@ -47,7 +47,7 @@ public class ApiExceptionHandler {
         } else {
             fieldErrors = List.of();
         }
-        return response(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Request validation failed", fieldErrors);
+        return response(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Request validation failed", fieldErrors);
     }
 
     @ExceptionHandler(DataAccessException.class)
@@ -55,7 +55,7 @@ public class ApiExceptionHandler {
         LOGGER.error("Database request failed", exception);
         return response(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "INTERNAL_ERROR",
+                "INTERNAL_SERVER_ERROR",
                 "The request could not be completed",
                 List.of());
     }
@@ -65,7 +65,7 @@ public class ApiExceptionHandler {
         LOGGER.error("Unexpected API error", exception);
         return response(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "INTERNAL_ERROR",
+                "INTERNAL_SERVER_ERROR",
                 "The request could not be completed",
                 List.of());
     }
