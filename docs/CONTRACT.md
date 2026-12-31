@@ -42,6 +42,10 @@ ERRORS (every API):
 - CORS: only the gateway handles CORS, and it allows http://localhost:5173. Services must not add @CrossOrigin or their own CORS configuration.
 - JWT: pin-service creates the token on POST /auth/first-login and must verify it on PUT /cards/pin. The gateway passes the Authorization header through without checking it.
 - ERROR CODES: "code" is the HTTP status name in capitals with underscores, and "status" is its number. Examples: 400 BAD_REQUEST, 401 UNAUTHORIZED, 404 NOT_FOUND, 503 SERVICE_UNAVAILABLE. "fieldErrors" is an empty list when no field is at fault.
+- RATING DECISION: rating-service first checks credit_scores for an existing score for the documentNumber and uses it when present. Otherwise, existingCardCount >= 2 gives score 300 (checked first); if not, annualSalary > 200000 gives 500, annualSalary from 50000 through 200000 inclusive gives 150, and annualSalary below 50000 gives 50.
+- CARD DECISION: card-service consumes score-calculated and publishes card-decided. A score >= 500 gives status APPROVED, cardType PLATINUM, and creditLimit 40000; 300-499 gives APPROVED, GOLD, and 20000; 150-299 gives APPROVED, VISA, and 10000. A score below 150 gives DOCUMENTS_REQUIRED with null cardType and creditLimit.
+- CARD DECISION LOOKUP: card-service gets documentNumber from the database using applicationId. The card-decided Kafka message does not change.
+- REAPPLICATION: when reapplying after an application with status DOCUMENTS_REQUIRED, update the existing customer's contact details. Reapplication after DOCUMENTS_REQUIRED is allowed.
 - FIRST LOGIN LIMIT: after 3 failed attempts on a card within 15 minutes, POST /auth/first-login returns 429 with code TOO_MANY_REQUESTS. pin-service records each failure in audit_log with action FIRST_LOGIN_FAILED, and that record must be saved even though the request fails. No schema change is needed.
   - The first 3 failures return the normal error. The next attempt within the 15 minutes returns 429, even if its details are correct.
   - Blocked attempts (429) are not recorded as FIRST_LOGIN_FAILED, so retrying does not extend the block.
